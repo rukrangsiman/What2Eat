@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What2Eat System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-orange-50 via-amber-50 to-white text-gray-900">
+
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="Img/LOGO.png" alt="What2Eat logo" class="h-20 w-20 md:h-50 md:w-50 rounded-xl bg-white/20 p-1 object-contain" />
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">What2Eat</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="randomBtn" class="px-4 py-2 rounded-2xl bg-white/25 hover:bg-white/35 backdrop-blur text-white shadow-md transition-transform duration-150 active:scale-95">สุ่มเมนู</button>
+        <button id="logoutBtn" class="hidden px-4 py-2 rounded-2xl bg-white/25 hover:bg-white/35 backdrop-blur text-white shadow-md transition-transform duration-150 active:scale-95">ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-6">
+    <!-- Search & Filters -->
+    <section class="bg-white/90 backdrop-blur rounded-2xl shadow-lg p-4 md:p-6 mb-6 border border-orange-100">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div class="md:col-span-2">
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔎</span>
+            <input id="search" type="text" placeholder="ค้นหาร้าน / เมนู..." class="w-full pl-10 p-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <label class="text-sm text-gray-600">เฉพาะถูกใจ</label>
+          <input id="filterFav" type="checkbox" class="w-5 h-5 accent-orange-500" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <select id="filterType" class="p-3 border border-gray-200 rounded-xl bg-white hover:border-orange-300">
+          <option value="all">ทุกประเภท</option>
+        </select>
+        <select id="filterPrice" class="p-3 border border-gray-200 rounded-xl bg-white hover:border-orange-300">
+          <option value="all">ทุกช่วงราคา</option>
+          <option value="lt50">ต่ำกว่า 50</option>
+          <option value="50to100">50 - 100</option>
+          <option value="gt100">มากกว่า 100</option>
+        </select>
+        <div class="flex gap-3">
+          <button id="applyFilters" class="flex-1 px-4 py-3 rounded-2xl bg-orange-500 text-white hover:bg-orange-600 shadow-md transition-transform duration-150 active:scale-95">กรอง</button>
+          <button id="clearFilters" class="px-4 py-3 rounded-2xl border border-gray-300 hover:bg-gray-50 transition-transform duration-150 active:scale-95">ล้าง</button>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button id="getLocationBtn" class="px-4 py-3 rounded-2xl bg-green-600 text-white hover:bg-green-700 shadow-md transition-transform duration-150 active:scale-95">ขอตำแหน่งปัจจุบัน</button>
+        <select id="distanceSort" class="p-3 border border-gray-200 rounded-xl bg-white">
+          <option value="none">เรียงระยะทาง (ต้องมีพิกัด)</option>
+          <option value="nearFirst">ใกล้สุดก่อน</option>
+          <option value="farFirst">ไกลสุดก่อน</option>
+        </select>
+        <select id="distanceFilter" class="p-3 border border-gray-200 rounded-xl bg-white">
+          <option value="none">กรองระยะทาง</option>
+          <option value="300">≤ 300m</option>
+          <option value="800">≤ 800m</option>
+          <option value="1200">≤ 1.2km</option>
+        </select>
+      </div>
+      <!-- General sorting -->
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <select id="sortGeneral" class="p-3 border border-gray-200 rounded-xl bg-white">
+          <option value="none">เรียงตาม (ทั่วไป)</option>
+          <option value="priceAsc">ราคาต่ำ → สูง</option>
+          <option value="priceDesc">ราคาสูง → ต่ำ</option>
+          <option value="ratingDesc">เรตติ้งสูงสุด</option>
+          <option value="reviewsDesc">จำนวนรีวิวมากสุด</option>
+        </select>
+      </div>
+      <div class="mt-2">
+        <button id="clearLocationBtn" class="text-sm text-gray-600 hover:text-red-600 underline">ลบตำแหน่งที่บันทึก</button>
+      </div>
+    </section>
+
+    <!-- Results Count -->
+    <div id="resultsCount" class="text-sm text-gray-600 mb-2"></div>
+
+    <!-- Result List -->
+    <section id="results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 border-t border-orange-100 bg-white/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-700">
+      <div>
+        <h3 class="font-semibold text-gray-900 mb-2">About us</h3>
+        <p class="leading-relaxed">What2Eat คือเว็บช่วยตัดสินใจเลือกเมนู/ร้านอาหาร ใกล้ตัวคุณ ค้นหา สุ่ม ถูกใจ และอ่านรีวิวได้ง่าย ๆ</p>
+      </div>
+      <div>
+        <h3 class="font-semibold text-gray-900 mb-2">Contact</h3>
+        <ul class="space-y-1">
+          <li><a class="text-orange-600 hover:text-orange-700 underline" href="mailto:contact@what2eat.app">contact@what2eat.app</a></li>
+          <li><a class="text-orange-600 hover:text-orange-700 underline" href="https://instagram.com/what2eat" target="_blank" rel="noopener noreferrer">Instagram @what2eat</a></li>
+        </ul>
+      </div>
+      <div class="md:text-right">
+        <p>© 2025 What2Eat</p>
+        <p class="text-gray-500">Version v1.0.0</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Review Modal -->
+  <div id="reviewModal" class="fixed inset-0 bg-black/50 hidden items-end md:items-center justify-center z-30">
+    <div class="bg-white w-full md:w-[560px] rounded-t-2xl md:rounded-2xl shadow-lg max-h-[90vh] overflow-hidden">
+      <div class="px-4 py-3 border-b flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-semibold">รีวิว</h3>
+        <button id="closeModalBtn" class="p-2 rounded-lg hover:bg-gray-100">✕</button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto max-h-[70vh]">
+        <div>
+          <h4 class="text-sm font-medium text-gray-600 mb-2">รีวิวล่าสุด</h4>
+          <div id="reviewList" class="space-y-3"></div>
+        </div>
+        <div class="border-t pt-4">
+          <h4 class="text-sm font-medium text-gray-600 mb-2">เขียนรีวิวของคุณ</h4>
+          <div class="space-y-3">
+            <select id="modalRatingSelect" class="w-full p-3 border border-gray-200 rounded-xl">
+              <option value="5">⭐️⭐️⭐️⭐️⭐️ (5)</option>
+              <option value="4">⭐️⭐️⭐️⭐️ (4)</option>
+              <option value="3">⭐️⭐️⭐️ (3)</option>
+              <option value="2">⭐️⭐️ (2)</option>
+              <option value="1">⭐️ (1)</option>
+            </select>
+            <textarea id="modalCommentInput" rows="3" placeholder="รสชาติเป็นยังไง บริการดีไหม..." class="w-full p-3 border border-gray-200 rounded-xl resize-none"></textarea>
+            <button id="saveReviewBtn" class="w-full px-4 py-3 rounded-xl bg-orange-500 text-white hover:bg-orange-600 shadow">บันทึกรีวิว</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Swipe Random Overlay -->
+  <div id="swipeOverlay" class="fixed inset-0 hidden items-center justify-center bg-black/60 z-50">
+    <div class="relative w-[92%] max-w-sm sm:max-w-md">
+      <button id="swipeCloseBtn" class="absolute top-3 right-3 p-2 rounded-full bg-white shadow hover:bg-gray-50">✕</button>
+      <div id="swipeDeck" class="relative h-[520px] sm:h-[560px] select-none">
+        <div id="swipeEmpty" class="hidden absolute inset-0 flex items-center justify-center bg-white rounded-2xl shadow p-6 text-gray-700">
+          ไม่พบเมนูสำหรับสุ่ม
+        </div>
+      </div>
+      <div class="mt-8 flex items-center justify-center gap-8">
+        <button id="swipeNoBtn" class="h-14 w-14 rounded-full bg-gray-200 hover:bg-gray-300 shadow-lg ring-2 ring-white/70 transition-transform active:scale-95" title="ไม่เอา">✖</button>
+        <button id="swipeYesBtn" class="h-14 w-14 rounded-full bg-orange-500 text-white hover:bg-orange-600 shadow-lg ring-2 ring-white/70 transition-transform active:scale-95" title="ถูกใจ">❤</button>
+        <a id="swipeHomeBtn" href="index.html" class="ml-4 px-4 py-2 rounded-2xl border border-gray-300 bg-white hover:bg-gray-50 shadow-md transition-transform active:scale-95" title="กลับหน้าหลัก">กลับหน้าหลัก</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Gate (Login) -->
+  <div id="authGate" class="fixed inset-0 hidden items-center justify-center z-40 bg-white">
+    <div class="relative w-[94%] max-w-xl">
+      <div class="rounded-2xl border border-white/20 bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500 shadow-2xl text-white">
+        <div class="p-8">
+          <div class="text-center text-white">
+            <img src="Img/LOGO.png" alt="What2Eat logo" class="mx-auto h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-white/20 p-2 object-contain" />
+            <h2 class="mt-3 text-2xl font-semibold">Login</h2>
+          </div>
+          <div class="mt-6 space-y-3">
+            <input id="loginUsername" type="text" placeholder="อีเมลหรือชื่อผู้ใช้" class="w-full p-3 rounded-xl border border-white/30 bg-white/90 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            <input id="loginPassword" type="password" placeholder="รหัสผ่าน" class="w-full p-3 rounded-xl border border-white/30 bg-white/90 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white/80">ลืมรหัสผ่าน?</span>
+            </div>
+            <p id="loginError" class="hidden text-sm text-red-200">กรุณากรอกข้อมูลให้ครบถ้วน (อย่างน้อย 3 ตัวอักษร)</p>
+            <button id="loginBtn" class="w-full px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white shadow-md transition">Sign in</button>
+            <div class="flex items-center gap-3 text-white/80 text-xs justify-center">
+              <span class="h-px w-10 bg-white/20"></span>
+              <span>or continue with</span>
+              <span class="h-px w-10 bg-white/20"></span>
+            </div>
+            <div class="flex gap-3 justify-center">
+              <!-- Google -->
+              <button type="button" class="h-10 w-10 rounded-xl bg-white text-gray-700 shadow flex items-center justify-center">
+                <svg viewBox="0 0 48 48" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303C33.826,31.658,29.323,35,24,35c-6.627,0-12-5.373-12-12  s5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C33.64,5.1,29.084,3,24,3C12.955,3,4,11.955,4,23s8.955,20,20,20  s20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                  <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,16.357,18.961,13,24,13c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657  C33.64,5.1,29.084,3,24,3C16.318,3,9.656,7.337,6.306,14.691z"/>
+                  <path fill="#4CAF50" d="M24,43c5.246,0,10.045-2.005,13.641-5.271l-6.289-5.314C29.323,35,25.826,36,24,36  c-5.304,0-9.799-3.402-11.418-8.129l-6.548,5.037C9.367,39.556,16.135,43,24,43z"/>
+                  <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-1.097,3.182-3.52,5.824-6.642,7.414  c0.002-0.001,0.003-0.001,0.005-0.002l6.289,5.314C34.457,41.855,40,37,40,23C40,22.659,39.862,21.35,43.611,20.083z"/>
+                </svg>
+              </button>
+              <!-- Apple (placeholder) -->
+              <button type="button" class="h-10 w-10 rounded-xl bg-black text-white shadow flex items-center justify-center">
+                <svg viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M13.545 6.455c.804-1.005 1.348-2.348 1.198-3.727-1.158.045-2.553.772-3.374 1.777-.743.897-1.395 2.287-1.222 3.59 1.29.1 2.599-.655 3.398-1.64zM16.64 14.109c-.648 1.327-.967 1.908-1.809 3.078-.935 1.273-2.216 2.863-3.784 2.877-1.419.013-1.787-.838-3.325-.838-1.537 0-1.947.824-3.34.851-1.384.027-2.439-1.373-3.374-2.64C-.06 14.913-.532 12.3.31 10.109c.887-2.296 2.541-3.633 4.487-3.66 1.404-.027 2.733.939 3.325.939.592 0 2.284-1.166 3.854-.993.657.027 2.505.267 3.664 2.018-3.143 1.697-2.632 5.233.999 5.696z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="mt-3 text-center text-[11px] text-white/80">ใส่อะไรก็ได้ความยาว ≥ 3 ตัวอักษร</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>รายละเอียดเมนู - What2Eat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-orange-50 via-amber-50 to-white text-gray-900">
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-2">
+          <img src="Img/LOGO.png" alt="What2Eat logo" class="h-10 w-10 rounded-xl bg-white/20 p-1 object-contain" />
+          <span class="text-2xl md:text-3xl font-extrabold tracking-tight">What2Eat</span>
+        </a>
+      </div>
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur transition text-white">กลับหน้าหลัก</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl mx-auto px-4 py-6">
+    <div id="errorBox" class="hidden p-4 rounded-xl bg-red-50 text-red-700 border border-red-200">ไม่พบเมนูที่ต้องการ</div>
+
+    <article id="detailCard" class="bg-white rounded-2xl shadow-lg hover:shadow-xl transition overflow-hidden border border-gray-100">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+        <!-- image -->
+        <div id="imgWrap" class="bg-gray-100">
+          <img id="heroImg" src="" alt="" class="w-full h-64 md:h-full object-cover" />
+        </div>
+        <!-- content -->
+        <div class="p-5 md:p-7 space-y-4">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h1 id="name" class="text-2xl md:text-3xl font-bold"></h1>
+              <p id="menu" class="text-gray-600"></p>
+            </div>
+            <span id="typeTag" class="text-sm px-2 py-1 rounded-lg bg-orange-50 text-orange-700 whitespace-nowrap"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="text-lg font-semibold" id="price"></div>
+            <div class="text-yellow-600" id="rating">⭐ 0 <span class="text-gray-400 text-sm">(0)</span></div>
+            <div class="text-gray-600" id="distance"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl border border-gray-200">
+              <div class="text-sm text-gray-500">เวลาทำการ</div>
+              <div id="hours" class="font-medium">ไม่ระบุ</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="navBtn" class="px-4 py-3 rounded-2xl bg-orange-500 text-white hover:bg-orange-600 shadow-md transition-transform duration-150 active:scale-95">นำทางด้วย Google Maps</button>
+            <a href="index.html" class="px-4 py-3 rounded-2xl border border-gray-300 hover:bg-gray-50 transition-transform duration-150 active:scale-95">ย้อนกลับ</a>
+          </div>
+
+          <section class="pt-4 border-t">
+            <h2 class="font-semibold mb-2">รีวิว</h2>
+            <div id="reviewList" class="space-y-3"></div>
+            <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+              <select id="ratingSelect" class="p-3 border border-gray-200 rounded-xl">
+                <option value="5">⭐️⭐️⭐️⭐️⭐️ (5)</option>
+                <option value="4">⭐️⭐️⭐️⭐️ (4)</option>
+                <option value="3">⭐️⭐️⭐️ (3)</option>
+                <option value="2">⭐️⭐️ (2)</option>
+                <option value="1">⭐️ (1)</option>
+              </select>
+              <input id="commentInput" type="text" placeholder="เขียนความเห็นสั้น ๆ" class="p-3 border border-gray-200 rounded-xl md:col-span-2" />
+              <button id="saveReview" class="px-4 py-3 rounded-xl bg-orange-500 text-white hover:bg-orange-600">บันทึกรีวิว</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-8 border-t border-orange-100 bg-white/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-700">
+      <div>
+        <h3 class="font-semibold text-gray-900 mb-2">About us</h3>
+        <p class="leading-relaxed">What2Eat คือเว็บช่วยตัดสินใจเลือกเมนู/ร้านอาหาร ใกล้ตัวคุณ ค้นหา สุ่ม ถูกใจ และอ่านรีวิวได้ง่าย ๆ</p>
+      </div>
+      <div>
+        <h3 class="font-semibold text-gray-900 mb-2">Contact</h3>
+        <ul class="space-y-1">
+          <li><a class="text-orange-600 hover:text-orange-700 underline" href="mailto:contact@what2eat.app">contact@what2eat.app</a></li>
+          <li><a class="text-orange-600 hover:text-orange-700 underline" href="https://instagram.com/what2eat" target="_blank" rel="noopener noreferrer">Instagram @what2eat</a></li>
+        </ul>
+      </div>
+      <div class="md:text-right">
+        <p>© 2025 What2Eat</p>
+        <p class="text-gray-500">Version v1.0.0</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="detail.js"></script>
+</body>
+</html>
